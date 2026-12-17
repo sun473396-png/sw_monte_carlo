@@ -30,7 +30,10 @@ def reset():
 # ------------------------------------------------------------------ data
 def read_las(path):
     L = open(path, errors="ignore").read().replace("\r", "").split("\n")
-    a = [k for k, l in enumerate(L) if re.match(r"~A", l.strip(), re.I)][0]
+    a_matches = [k for k, l in enumerate(L) if re.search(r"^\s*~A", l, re.I)]
+    if not a_matches:
+        raise ValueError(f"Missing ~A section in {path}")
+    a = a_matches[0]
     c = [k for k, l in enumerate(L) if re.match(r"~C", l.strip(), re.I)]
     names = []
     if c:
